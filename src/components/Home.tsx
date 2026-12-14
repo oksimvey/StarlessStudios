@@ -51,7 +51,7 @@ export default function Home({ data }: HomeProps) {
         <div className="shell">
           <div className="band-head work-index-head">
             <p className="section-kicker">What we build</p>
-            <h2>Three directions. One studio.</h2>
+            <h2>Two directions. One studio.</h2>
             <p>
               Each area now has its own space, visual language, and project index — without losing the shared Starless identity.
             </p>
@@ -87,9 +87,9 @@ export default function Home({ data }: HomeProps) {
             <h2>Studio</h2>
           </div>
           <p className="studio-copy">
-            Starless is a small independent studio building across three lanes: websites and templates,
-            Roblox systems and tooling, and original software products. The goal stays the same in all
-            three — make useful things feel intentional, documented, and finished.
+            Starless is a small independent studio building websites and templates, alongside Roblox systems
+            and tooling. The goal stays the same across both — make useful things feel intentional,
+            documented, and finished.
           </p>
         </div>
       </section>
