@@ -26,8 +26,8 @@ const projects = site.projects.map((project) => project.id === 'uiforge'
 const pages = [{
   kind: 'home',
   path: '',
-  title: 'Starless Studios | Roblox Systems, Websites & Developer Tools',
-  description: 'Starless Studios creates Roblox Studio systems, developer tools, websites and independent software. Explore our smooth camera system, cutscenes, UI tools and projects.',
+  title: 'Starless Studios | Roblox Systems, Assets & Developer Tools',
+  description: 'Starless Studios creates Roblox Studio systems, assets and developer tools. Explore our camera and movement systems, projects and documentation.',
 }];
 
 for (const collection of site.collections) {
