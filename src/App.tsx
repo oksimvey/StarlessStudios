@@ -5,6 +5,7 @@ import Home from './components/Home';
 import Wiki from './components/Wiki';
 import CollectionPage from './components/CollectionPage';
 import Footer from './components/Footer';
+import AccountPage from './components/AccountPage';
 import GlobalDust from './graphics/GlobalDust';
 
 function subscribeToHash(callback: () => void) {
@@ -30,6 +31,8 @@ export default function App() {
   const requestedProjectId = projectMatch?.[1];
   const projectId = requestedProjectId === 'uiforge' ? 'uiforging' : requestedProjectId;
 
+  const accountMatch = /^#\/(login|signup|account)$/.exec(hash);
+  const accountMode = accountMatch?.[1] as 'login' | 'signup' | 'account' | undefined;
   const project = projectId
     ? siteData.projects.find((item) => item.id === projectId)
     : undefined;
@@ -81,7 +84,9 @@ export default function App() {
       <GlobalDust />
       <Header studio={siteData.studio} collections={siteData.collections} />
       <main>
-        {project ? (
+        {accountMode ? (
+          <AccountPage mode={accountMode} />
+        ) : project ? (
           <Wiki project={project} />
         ) : collection ? (
           <CollectionPage collection={collection} projects={collectionProjects} />

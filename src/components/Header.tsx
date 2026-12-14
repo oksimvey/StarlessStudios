@@ -1,5 +1,6 @@
 import type { ProjectCollection, Studio } from '../types/site';
 import StudioMark from './StudioMark';
+import { useAuth } from '../auth/AuthProvider';
 
 interface HeaderProps {
   studio: Studio;
@@ -8,6 +9,7 @@ interface HeaderProps {
 
 export default function Header({ studio, collections }: HeaderProps) {
   const { builtbybit, youtube } = studio.links;
+  const { session, loading } = useAuth();
 
   return (
     <header className="masthead">
@@ -30,9 +32,16 @@ export default function Header({ studio, collections }: HeaderProps) {
           <a href={youtube} target="_blank" rel="noopener noreferrer">YouTube</a>
         </nav>
 
-        <a className="cta" href={import.meta.env.BASE_URL}>
-          Work index
-        </a>
+        <div className="header-account">
+          {loading ? <span aria-label="Loading account">…</span> : session ? (
+            <a className="cta" href={import.meta.env.BASE_URL + '#/account'}>Account</a>
+          ) : (
+            <>
+              <a href={import.meta.env.BASE_URL + '#/login'}>Log in</a>
+              <a className="cta" href={import.meta.env.BASE_URL + '#/signup'}>Sign up</a>
+            </>
+          )}
+        </div>
       </div>
     </header>
   );
