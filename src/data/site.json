@@ -1,7 +1,7 @@
 {
   "studio": {
     "name": "Starless Studios",
-    "tagline": "Websites, Roblox systems, and software products built to feel deliberate.",
+    "tagline": "Websites and Roblox systems built to feel deliberate.",
     "links": {
       "builtbybit": "https://builtbybit.com/creators/starless-studios.884157/",
       "tiktok": "https://tiktok.com/@starlessstudios",
@@ -1452,37 +1452,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "uiforge",
-      "name": "UIForge",
-      "status": "In progress",
-      "tagline": "A Figma-style interface editor — canvas, layers and components — built in React and TypeScript.",
-      "tags": [
-        "TypeScript",
-        "React",
-        "Tooling"
-      ],
-      "cover": "",
-      "links": [],
-      "wiki": [
-        {
-          "id": "about",
-          "title": "About",
-          "blocks": [
-            {
-              "type": "text",
-              "value": "UIForge is an editor for building interfaces on a canvas: drag, snap, nest, and read the result back out as structured data."
-            },
-            {
-              "type": "note",
-              "title": "Status",
-              "value": "Early. The canvas and layer tree work; components and export are next."
-            }
-          ]
-        }
-      ],
-      "category": "products"
     }
   ],
   "collections": [
@@ -1497,12 +1466,6 @@
       "eyebrow": "Roblox",
       "title": "Roblox Studio Projects",
       "description": "Systems, templates, and developer tooling for Roblox Studio, with proper documentation where it matters."
-    },
-    {
-      "id": "products",
-      "eyebrow": "Apps / SaaS",
-      "title": "Products & Experiments",
-      "description": "Original SaaS products, apps, developer tools, and experiments built inside Starless."
     }
   ]
 }
