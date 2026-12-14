@@ -1,7 +1,7 @@
 {
   "studio": {
     "name": "Starless Studios",
-    "tagline": "Websites and Roblox systems built to feel deliberate.",
+    "tagline": "Roblox systems, assets, and developer tools built to feel deliberate.",
     "links": {
       "builtbybit": "https://builtbybit.com/creators/starless-studios.884157/",
       "tiktok": "https://tiktok.com/@starlessstudios",
@@ -1455,12 +1455,6 @@
     }
   ],
   "collections": [
-    {
-      "id": "websites",
-      "eyebrow": "Web",
-      "title": "Websites & Templates",
-      "description": "Websites, landing pages, storefronts, and reusable templates built with a strong visual identity."
-    },
     {
       "id": "roblox",
       "eyebrow": "Roblox",
