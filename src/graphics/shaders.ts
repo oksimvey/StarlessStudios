@@ -26,12 +26,12 @@ export const DUST_FRAGMENT = /* glsl */ `
           void main() {
             vec2 c = gl_PointCoord - 0.5;
             float d = length(c);
-            float alpha = 1.0 - smoothstep(0.0, 0.5, d);
+            float alpha = smoothstep(0.5, 0.0, d);
 
             if (alpha < 0.01) discard;
 
             float twinkle = 0.34 + vSeed * 0.5;
-            gl_FragColor = vec4(0.87, 0.87, 0.87, alpha * twinkle * 0.72);
+            gl_FragColor = vec4(0.82, 0.87, 0.93, alpha * twinkle * 0.72);
           }
         `;
 
@@ -39,8 +39,6 @@ export const STAR_VERTEX = /* glsl */ `
             attribute float aSeed;
             uniform float uTime;
             uniform float uPush;
-            uniform float uPulse;
-            uniform vec3 uPulseDirection;
             uniform float uSize;
             uniform vec3 uPointer;
             varying float vFace;
@@ -54,15 +52,13 @@ export const STAR_VERTEX = /* glsl */ `
               float drift = sin(uTime * 0.5 + aSeed * 31.4) * 0.012;
               float d = max(dot(n, normalize(uPointer)), 0.0);
               float wake = pow(d, 7.0) * uPush;
-              float angle = acos(clamp(dot(n, normalize(uPulseDirection)), -1.0, 1.0));
-              float wave = exp(-pow((angle - (1.0 - uPulse) * 3.3) * 6.0, 2.0)) * uPulse;
-              vWake = wake + wave;
+              vWake = wake;
 
-              vec3 p = n * (1.0 + drift + wake * 0.40 + wave * 0.48);
+              vec3 p = n * (1.0 + drift + wake * 0.34);
               vec4 mv = modelViewMatrix * vec4(p, 1.0);
 
               vFace = dot(
-                normalize(mat3(modelMatrix) * n),
+                n,
                 normalize(
                   cameraPosition - (
                     modelMatrix * vec4(p, 1.0)
@@ -71,7 +67,7 @@ export const STAR_VERTEX = /* glsl */ `
               );
 
               gl_PointSize = (
-                uSize + (wake + wave) * 3.0 + aSeed * 0.8
+                uSize + wake * 3.0 + aSeed * 0.8
               ) * (3.4 / -mv.z);
 
               gl_Position = projectionMatrix * mv;
@@ -87,7 +83,7 @@ export const STAR_FRAGMENT = /* glsl */ `
 
             void main() {
               vec2 c = gl_PointCoord - 0.5;
-              float a = 1.0 - smoothstep(0.0, 0.5, length(c));
+              float a = smoothstep(0.5, 0.0, length(c));
 
               if (a < 0.01) discard;
 

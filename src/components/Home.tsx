@@ -63,6 +63,7 @@ export default function Home({ data }: HomeProps) {
           </div>
         </div>
 
+        <p className="hint">Move to disturb · drag to rotate</p>
       </section>
 
       <section className="band work-index" id="work">
