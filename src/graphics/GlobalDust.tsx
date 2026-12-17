@@ -70,8 +70,17 @@ export default function GlobalDust() {
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
+      if (reducedMotion) renderer.render(scene, camera);
     }
 
+    let pointerX = 0;
+    let pointerY = 0;
+    function move(event: PointerEvent) {
+      if (reducedMotion || event.pointerType === 'touch') return;
+      pointerX = (event.clientX / Math.max(1, window.innerWidth) - 0.5) * 0.9;
+      pointerY = (0.5 - event.clientY / Math.max(1, window.innerHeight)) * 0.7;
+    }
+    function reset() { pointerX = 0; pointerY = 0; }
     let frame = 0;
     const clock = new THREE.Clock();
 
@@ -84,17 +93,25 @@ export default function GlobalDust() {
         uniforms.uTime.value += dt;
         dust.rotation.y += dt * 0.012;
         dust.rotation.x += dt * 0.0015;
+        const ease = 1 - Math.exp(-2.5 * dt);
+        camera.position.x += (pointerX - camera.position.x) * ease;
+        camera.position.y += (pointerY - camera.position.y) * ease;
+        camera.lookAt(0, 0, 0);
       }
       renderer.render(scene, camera);
     }
 
     window.addEventListener('resize', resize);
+    window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('blur', reset);
     resize();
-    loop();
+    if (reducedMotion) renderer.render(scene, camera); else loop();
 
     return () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('blur', reset);
       scene.remove(dust);
       geometry.dispose();
       material.dispose();

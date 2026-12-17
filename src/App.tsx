@@ -83,7 +83,7 @@ export default function App() {
     <>
       <GlobalDust />
       <Header studio={siteData.studio} collections={siteData.collections} />
-      <main>
+      <main key={accountMode ? `account-${accountMode}` : project ? `project-${project.id}` : collection ? `collection-${collection.id}` : 'home'} className="page-enter">
         {accountMode ? (
           <AccountPage mode={accountMode} />
         ) : project ? (

@@ -6,6 +6,7 @@ import './styles/account.css';
 import './styles/site.css';
 import './styles/collections.css';
 import './styles/roblox-cards.css';
+import './styles/interaction.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

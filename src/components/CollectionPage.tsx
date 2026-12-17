@@ -1,3 +1,4 @@
+import { useState, type PointerEvent } from 'react';
 import type { Project, ProjectCollection } from '../types/site';
 import { marketplaceLinks } from '../data/marketplace';
 
@@ -29,6 +30,20 @@ function projectTarget(project: Project) {
   return project.links[0]?.url ?? null;
 }
 
+function tilt(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const card = event.currentTarget;
+  const rect = card.getBoundingClientRect();
+  const x = (event.clientX - rect.left) / rect.width - 0.5;
+  const y = (event.clientY - rect.top) / rect.height - 0.5;
+  card.style.setProperty('--tilt-x', `${-y * 7}deg`);
+  card.style.setProperty('--tilt-y', `${x * 7}deg`);
+}
+function untilt(event: PointerEvent<HTMLElement>) {
+  event.currentTarget.style.removeProperty('--tilt-x');
+  event.currentTarget.style.removeProperty('--tilt-y');
+}
+
 function ProjectCard({ project }: { project: Project }) {
   const href = projectTarget(project);
   const external = Boolean(href?.startsWith('http'));
@@ -44,7 +59,7 @@ function ProjectCard({ project }: { project: Project }) {
     : undefined;
 
   return (
-    <article className="project collection-project">
+    <article className="project collection-project" onPointerMove={tilt} onPointerLeave={untilt} onPointerCancel={untilt}>
       {href ? (
         <a className="project-visual" href={href} aria-label={project.name} style={visualStyle} {...linkProps} />
       ) : (
@@ -128,6 +143,10 @@ function CollectionVisual({ id, label }: { id: string; label: string }) {
 }
 
 export default function CollectionPage({ collection, projects }: CollectionPageProps) {
+  const [query, setQuery] = useState('');
+  const [tag, setTag] = useState('');
+  const tags = Array.from(new Set(projects.flatMap(project => project.tags))).sort();
+  const filtered = projects.filter(project => (!tag || project.tags.includes(tag)) && [project.name, project.tagline, ...project.tags].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   const view = presentation[collection.id] ?? {
     label: collection.eyebrow.toUpperCase(),
     statement: collection.description,
@@ -164,9 +183,16 @@ export default function CollectionPage({ collection, projects }: CollectionPageP
           </div>
 
           {projects.length > 0 ? (
-            <div className="projects collection-projects">
-              {projects.map((project) => <ProjectCard project={project} key={project.id} />)}
-            </div>
+            <>
+              <div className="catalog-controls">
+                <label>Search projects<input type="search" value={query} placeholder="Name or keyword" onChange={event => setQuery(event.target.value)} /></label>
+                <label>Tag<select value={tag} onChange={event => setTag(event.target.value)}><option value="">All tags</option>{tags.map(item => <option key={item}>{item}</option>)}</select></label>
+                <span role="status">{filtered.length} of {projects.length} projects</span>
+              </div>
+              {filtered.length ? <div className="projects collection-projects">
+                {filtered.map((project) => <ProjectCard project={project} key={project.id} />)}
+              </div> : <div className="empty-project"><p>No matching projects.</p><button type="button" onClick={() => { setQuery(''); setTag(''); }}>Clear filters</button></div>}
+            </>
           ) : (
             <div className="empty-project collection-empty">
               <span>Collection open</span>

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import type { SiteData } from '../types/site';
 import DeadStar from '../graphics/DeadStar';
 
@@ -8,16 +9,15 @@ interface HomeProps {
 
 export default function Home({ data }: HomeProps) {
   const { studio, collections, projects } = data;
-  const [activeCollection, setActiveCollection] = useState<string | null>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const workRef = useRef<HTMLElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollProgress(max > 0 ? Math.min(100, Math.max(0, window.scrollY / max * 100)) : 0);
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${progress})`;
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     window.addEventListener('scroll', schedule, { passive: true });
@@ -40,7 +40,7 @@ export default function Home({ data }: HomeProps) {
 
   return (
     <div className="home">
-      <div className="reading-progress" style={{ transform: `scaleX(${scrollProgress / 100})` }} aria-hidden="true" />
+      {createPortal(<div className="reading-progress" ref={progressRef} aria-hidden="true" />, document.body)}
       <section className="hero">
         <DeadStar />
 
@@ -63,10 +63,9 @@ export default function Home({ data }: HomeProps) {
           </div>
         </div>
 
-        <p className="hint">Move to disturb · drag to rotate</p>
       </section>
 
-      <section className="band work-index" id="work" ref={workRef}>
+      <section className="band work-index" id="work">
         <div className="shell">
           <div className="band-head work-index-head">
             <p className="section-kicker">What we build</p>
@@ -76,13 +75,12 @@ export default function Home({ data }: HomeProps) {
             </p>
           </div>
 
-          <div className="collection-nav" onMouseLeave={() => setActiveCollection(null)}>
-            {collections.map((collection, index) => {
+          <div className="collection-nav">
+            {collections.map((collection) => {
               const count = projects.filter((project) => project.category === collection.id).length;
 
               return (
-                <a className={`collection-jump${activeCollection === collection.id ? ' collection-jump-active' : ''}`} href={`${import.meta.env.BASE_URL}collection/${collection.id}/`} key={collection.id} onMouseEnter={() => setActiveCollection(collection.id)} onFocus={() => setActiveCollection(collection.id)}>
-                  <span className="collection-number">0{index + 1}</span>
+                <a className="collection-jump" href={`${import.meta.env.BASE_URL}collection/${collection.id}/`} key={collection.id}>
                   <span className="collection-copy">
                     <small>{collection.eyebrow}</small>
                     <strong>{collection.title}</strong>

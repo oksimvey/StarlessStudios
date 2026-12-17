@@ -27,6 +27,14 @@ export default function Header({ studio, collections }: HeaderProps) {
           ))}
         </nav>
 
+        <details className="mobile-nav">
+          <summary aria-label="Open navigation">Menu</summary>
+          <nav aria-label="Mobile navigation">
+            {collections.map(collection => <a href={`${import.meta.env.BASE_URL}collection/${collection.id}/`} key={collection.id}>{collection.eyebrow}</a>)}
+            <a href={builtbybit} target="_blank" rel="noopener noreferrer">BuiltByBit</a>
+            <a href={youtube} target="_blank" rel="noopener noreferrer">YouTube</a>
+          </nav>
+        </details>
         <nav className="header-links" aria-label="Elsewhere">
           <a href={builtbybit} target="_blank" rel="noopener noreferrer">BuiltByBit</a>
           <a href={youtube} target="_blank" rel="noopener noreferrer">YouTube</a>
