@@ -1062,3 +1062,20 @@
     padding-inline: 8px;
   }
 }
+
+/* Interaction layer: restrained movement without glow or layout shifts. */
+.reading-progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 70; background: #fafafa; transform-origin: left center; pointer-events: none; }
+.collection-jump { position: relative; }
+.collection-jump-active, .collection-jump:focus-visible { background: rgba(255,255,255,.035); border-color: var(--line-2); }
+.collection-jump-active .collection-arrow { color: var(--white); transform: translate(4px,4px); }
+.collection-jump .collection-copy strong { transition: transform .28s cubic-bezier(.2,.8,.2,1), color .2s; }
+.collection-jump:hover .collection-copy strong, .collection-jump:focus-visible .collection-copy strong { transform: translateX(5px); }
+.btn, .project-open, .outlink, .cta { transition: transform .22s cubic-bezier(.2,.8,.2,1), background-color .22s, border-color .22s, opacity .22s; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover, .cta:hover { transform: translateY(-3px); }
+  .outlink:hover, .project-open:hover { transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reading-progress { display: none; }
+  .collection-jump .collection-copy strong, .collection-jump-active .collection-arrow { transform: none; }
+}
