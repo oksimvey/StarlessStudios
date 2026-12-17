@@ -93,6 +93,7 @@ export default function DeadStar() {
     let push = 0;
     let dragging = false;
     let lastX = 0;
+    let activePointer: number | null = null;
     let spin = 0.0012;
     let tiltX = 0;
     let tiltY = 0;
@@ -113,6 +114,7 @@ export default function DeadStar() {
     function onPointerMove(event: PointerEvent) {
       const rect = canvas!.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
+      if (dragging && event.pointerId !== activePointer) return;
 
       ndc.set(
         ((event.clientX - rect.left) / rect.width) * 2 - 1,
@@ -130,15 +132,20 @@ export default function DeadStar() {
     }
 
     function onPointerDown(event: PointerEvent) {
+      if (dragging || event.button !== 0) return;
       dragging = true;
+      activePointer = event.pointerId;
       lastX = event.clientX;
       canvas!.style.cursor = 'grabbing';
       canvas!.setPointerCapture(event.pointerId);
     }
 
-    function onPointerUp() {
+    function onPointerUp(event: PointerEvent) {
+      if (activePointer !== event.pointerId) return;
       dragging = false;
-      canvas!.style.cursor = 'crosshair';
+      activePointer = null;
+      canvas!.style.cursor = 'grab';
+      if (canvas!.hasPointerCapture(event.pointerId)) canvas!.releasePointerCapture(event.pointerId);
     }
 
     function resize() {
@@ -157,11 +164,12 @@ export default function DeadStar() {
 
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
-    canvas.style.cursor = 'crosshair';
+    canvas.style.cursor = 'grab';
     canvas.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('pointercancel', onPointerUp);
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    canvas.addEventListener('pointermove', onPointerMove, { passive: true });
+    canvas.addEventListener('lostpointercapture', onPointerUp);
     window.addEventListener('resize', resize);
     resize();
 
@@ -197,7 +205,8 @@ export default function DeadStar() {
       canvas.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
-      window.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('lostpointercapture', onPointerUp);
       window.removeEventListener('resize', resize);
       scene.remove(group);
       coreGeometry.dispose();
