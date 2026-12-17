@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import type { SiteData } from '../types/site';
 import DeadStar from '../graphics/DeadStar';
 
@@ -7,6 +8,23 @@ interface HomeProps {
 
 export default function Home({ data }: HomeProps) {
   const { studio, collections, projects } = data;
+  const [activeCollection, setActiveCollection] = useState<string | null>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const workRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(max > 0 ? Math.min(100, Math.max(0, window.scrollY / max * 100)) : 0);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    update();
+    return () => { window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); cancelAnimationFrame(frame); };
+  }, []);
   const outlinks = [
     {
       name: 'BuiltByBit',
@@ -22,6 +40,7 @@ export default function Home({ data }: HomeProps) {
 
   return (
     <div className="home">
+      <div className="reading-progress" style={{ transform: `scaleX(${scrollProgress / 100})` }} aria-hidden="true" />
       <section className="hero">
         <DeadStar />
 
@@ -44,10 +63,10 @@ export default function Home({ data }: HomeProps) {
           </div>
         </div>
 
-        <p className="hint">Move the cursor through the star</p>
+        <p className="hint">Move to disturb · drag to rotate</p>
       </section>
 
-      <section className="band work-index" id="work">
+      <section className="band work-index" id="work" ref={workRef}>
         <div className="shell">
           <div className="band-head work-index-head">
             <p className="section-kicker">What we build</p>
@@ -57,12 +76,12 @@ export default function Home({ data }: HomeProps) {
             </p>
           </div>
 
-          <div className="collection-nav">
+          <div className="collection-nav" onMouseLeave={() => setActiveCollection(null)}>
             {collections.map((collection, index) => {
               const count = projects.filter((project) => project.category === collection.id).length;
 
               return (
-                <a className="collection-jump" href={`${import.meta.env.BASE_URL}collection/${collection.id}/`} key={collection.id}>
+                <a className={`collection-jump${activeCollection === collection.id ? ' collection-jump-active' : ''}`} href={`${import.meta.env.BASE_URL}collection/${collection.id}/`} key={collection.id} onMouseEnter={() => setActiveCollection(collection.id)} onFocus={() => setActiveCollection(collection.id)}>
                   <span className="collection-number">0{index + 1}</span>
                   <span className="collection-copy">
                     <small>{collection.eyebrow}</small>
